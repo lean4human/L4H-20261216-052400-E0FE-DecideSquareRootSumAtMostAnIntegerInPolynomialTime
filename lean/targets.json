@@ -9,5 +9,35 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261216-052400-E0FE-DecideSquareRootSumAtMostAnIntegerInPolynomialTime",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48",
+      "source": {
+        "revision": "74a44843056954812acfc0a5d288a72eb54ab2d3",
+        "path": "README.md",
+        "sha256": "62d336395c75443743a02e4d58f61e92d80380f2b649a8d537d6b7c565db8327",
+        "authors": [
+          "M. R. Garey",
+          "R. L. Graham",
+          "D. S. Johnson"
+        ],
+        "locator": "Introduction, printed p. 11, opening left-column paragraph, continued from the integer-threshold recognition question on p. 10.",
+        "prior_credit": "Garey, Graham and Johnson identify the integer-threshold comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors supply the single-sum Lean reference. The deterministic machine definitions come from the registered Lean4Human P versus NP target."
+      },
+      "reading": {
+        "en": {
+          "statement": "Given positive integers $a_1,\\ldots,a_k$ and an integer $L$, does a deterministic Turing machine decide whether\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\nin time polynomial in the total binary input length? The same machine and a fixed polynomial must work for all inputs.",
+          "title": "The Square-Root Sum Problem with an Integer Threshold",
+          "value": "The target fixes the exact comparison and the input-size measure for a subroutine in Euclidean length problems."
+        },
+        "zh": {
+          "statement": "给定正整数 $a_1,\\ldots,a_k$ 和整数 $L$，是否存在一台确定型图灵机，能在总二进制输入位长的多项式时间内判定\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\n是否成立？同一台机器和同一个固定多项式须适用于所有输入。",
+          "title": "平方根和问题的整数阈值版本",
+          "value": "该目标固定了欧氏长度问题中这项子任务的精确比较与输入规模。"
+        }
+      }
+    }
+  }
 }
