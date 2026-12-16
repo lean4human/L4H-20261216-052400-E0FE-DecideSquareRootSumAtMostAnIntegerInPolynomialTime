@@ -15,16 +15,16 @@
       "state": "preparing",
       "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48",
       "source": {
-        "revision": "74a44843056954812acfc0a5d288a72eb54ab2d3",
+        "revision": "a7244f9fe3b5023374b9c1084fe7e5f850030027",
         "path": "README.md",
-        "sha256": "62d336395c75443743a02e4d58f61e92d80380f2b649a8d537d6b7c565db8327",
+        "sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c",
         "authors": [
           "M. R. Garey",
           "R. L. Graham",
           "D. S. Johnson"
         ],
-        "locator": "Introduction, printed p. 11, opening left-column paragraph, continued from the integer-threshold recognition question on p. 10.",
-        "prior_credit": "Garey, Graham and Johnson identify the integer-threshold comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors supply the single-sum Lean reference. The deterministic machine definitions come from the registered Lean4Human P versus NP target."
+        "locator": "Geometric motivation in the introduction, printed page 10 at the end of the right column and page 11 at the start of the left column. The stand-alone single-sum decision question is stated in the cited Formal Conjectures file, lines 50 to 67.",
+        "prior_credit": "Garey, Graham and Johnson identified the exact comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors state the stand-alone natural-number version. The deterministic tape machine definitions come from the registered Lean4Human P versus NP target."
       },
       "reading": {
         "en": {
