@@ -1,0 +1,95 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take $k\\ge 1$ and $a_i\\in\\mathbb{Z}_{>0}$ for every $1\\le i\\le k$, and let $L\\in\\mathbb{Z}$. Each square root is the nonnegative real square root. Equality with $L$ counts as a yes answer.",
+      "id": "positive-radicands",
+      "lean_fragment": "  {word | ∃ (radicands : List ℕ) (threshold : ℤ),\n    radicands ≠ [] ∧ (∀ a ∈ radicands, 0 < a) ∧\n    word = squareRootSumSingleInput radicands threshold ∧\n    (radicands.map fun a => Real.sqrt (a : ℝ)).sum ≤ (threshold : ℝ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "整数用二进制表示，阈值带符号。Lean 编码在自然数二进制表示的每位前加 $1$，并用末尾的 $0$ 分隔。前两块分别编码 $\\max(L,0)$ 和 $\\max(-L,0)$，随后每个 $a_i$ 各占一块。格式之外的位串予以拒绝。时间复杂度按确定型图灵机的步数计，以包含分隔符的总输入位长为规模。",
+      "id": "signed-binary-threshold",
+      "lean_fragment": "/-- A self-delimiting block for a binary natural number. Each data bit follows a\ntrue bit, and a single false bit delimits the block. -/\ndef squareRootSumNatBlock (n : ℕ) : List Bool :=\n  ((Computability.encodeNat n).flatMap fun bit => [true, bit]) ++ [false]\n\n/-- The positive and negative parts of the integer threshold occupy the first\ntwo blocks. The remaining blocks are the positive integer radicands in order. -/\ndef squareRootSumSingleInput (radicands : List ℕ) (threshold : ℤ) : List Bool :=\n  squareRootSumNatBlock threshold.toNat ++\n    squareRootSumNatBlock ((-threshold).toNat) ++\n    radicands.flatMap squareRootSumNatBlock\n\n/-- Encodings whose sum of principal square roots is at most the threshold. -/\ndef squareRootSumSingleLanguage : Set (List Bool) :=\n  {word | ∃ (radicands : List ℕ) (threshold : ℤ),\n    radicands ≠ [] ∧ (∀ a ∈ radicands, 0 < a) ∧\n    word = squareRootSumSingleInput radicands threshold ∧\n    (radicands.map fun a => Real.sqrt (a : ℝ)).sum ≤ (threshold : ℝ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "给定正整数 $a_1,\\ldots,a_k$ 和整数 $L$，是否存在一台确定型图灵机，能在总二进制输入位长的多项式时间内判定\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\n是否成立？同一台机器和同一个固定多项式须适用于所有输入。",
+      "id": "exact-nonstrict-comparison",
+      "lean_fragment": "/-- Encodings whose sum of principal square roots is at most the threshold. -/\ndef squareRootSumSingleLanguage : Set (List Bool) :=\n  {word | ∃ (radicands : List ℕ) (threshold : ℤ),\n    radicands ≠ [] ∧ (∀ a ∈ radicands, 0 < a) ∧\n    word = squareRootSumSingleInput radicands threshold ∧\n    (radicands.map fun a => Real.sqrt (a : ℝ)).sum ≤ (threshold : ℝ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Given positive integers $a_1,\\ldots,a_k$ and an integer $L$, does a deterministic Turing machine decide whether\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\nin time polynomial in the total binary input length? The same machine and a fixed polynomial must work for all inputs.",
+      "id": "uniform-polynomial-time",
+      "lean_fragment": "/-- One deterministic tape step. Accepting and rejecting configurations stay fixed. -/\ndef cookStep {symbolCount stateCount : ℕ} (accept reject : Fin stateCount)\n    (transition : Fin stateCount → Option (Fin symbolCount) →\n      Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n    (config : Fin stateCount × Turing.Tape (Option (Fin symbolCount))) :\n    Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n  if config.1 = accept ∨ config.1 = reject then\n    config\n  else\n    let (nextState, symbol, direction) := transition config.1 config.2.head\n    (nextState, Turing.Tape.move direction (Turing.Tape.write symbol config.2))\n\n/-- Cook's deterministic polynomial-time deciders with a single two-way tape. -/\ndef cookHasPolynomialTimeDecider {α : Type} (L : Set (List α)) : Prop :=\n  ∃ (symbolCount stateCount : ℕ) (encode : α → Fin symbolCount)\n    (start accept reject : Fin stateCount),\n    Function.Injective encode ∧ start ≠ accept ∧ start ≠ reject ∧ accept ≠ reject ∧\n      ∃ (transition : Fin stateCount → Option (Fin symbolCount) →\n          Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n        (k : ℕ),\n        ∀ input : List α,\n          let initial : Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n            (start, Turing.Tape.mk₁ (input.map fun symbol => some (encode symbol)))\n          let final :=\n            Nat.rec\n              (motive := fun _ => Fin stateCount × Turing.Tape (Option (Fin symbolCount)))\n              initial (fun _ config => cookStep accept reject transition config)\n              (input.length ^ k + k)\n          (final.1 = accept ∨ final.1 = reject) ∧ (final.1 = accept ↔ input ∈ L)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a7244f9fe3b5023374b9c1084fe7e5f850030027",
+  "reading": {
+    "en": {
+      "contribution": "The formal target specifies one deterministic Turing machine with a fixed polynomial time bound in the total binary input length. It allows arbitrary positive integer radicands and signed integer thresholds, accepts equality, and rejects malformed encodings.",
+      "credit": "Garey, Graham and Johnson documented the geometric comparison in 1976. The Formal Conjectures Authors state the stand-alone single-sum problem for natural numbers. The tape-machine definitions come from the registered Lean4Human target for Cook’s P versus NP question.",
+      "motivation": "Even with integer coordinates, Euclidean spanning-tree lengths can contain irrational square roots. Deciding whether such a length meets an integer bound requires an exact comparison.",
+      "statement": "Given positive integers $a_1,\\ldots,a_k$ and an integer $L$, does a deterministic Turing machine decide whether\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\nin time polynomial in the total binary input length? The same machine and a fixed polynomial must work for all inputs.",
+      "title": "The Square-Root Sum Problem with an Integer Threshold"
+    },
+    "zh": {
+      "contribution": "冻结命题要求一台确定型图灵机对所有输入使用同一个固定多项式时间上界，规模按总二进制位长计。被开方数可以是任意正整数，阈值可以是带符号整数。等号成立时接受，格式不合法时拒绝。",
+      "credit": "Garey、Graham 和 Johnson 于一九七六年记录了这一几何计算障碍。Formal Conjectures 作者陈述了独立的自然数单和问题。带机定义沿用 Lean4Human 已登记的 Cook 的 P 对 NP 问题目标。",
+      "motivation": "即使坐标都是整数，欧氏生成树的边长也可能是无理数。判断树长有没有超过整数上限，需要精确比较平方根和与该上限。",
+      "statement": "给定正整数 $a_1,\\ldots,a_k$ 和整数 $L$，是否存在一台确定型图灵机，能在总二进制输入位长的多项式时间内判定\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\n是否成立？同一台机器和同一个固定多项式须适用于所有输入。",
+      "title": "平方根和问题的整数阈值版本"
+    }
+  },
+  "repository": "lean4human/L4H-20261216-052400-E0FE-DecideSquareRootSumAtMostAnIntegerInPolynomialTime",
+  "review_scope": {
+    "boundary_cases": "负阈值和零阈值在合法非空列表上都取否。单项四对阈值二取是，空表和非法位串由语言定义排除。",
+    "correspondence": {
+      "conclusion": "存在一台确定型图灵机，在同一个固定的总位长多项式时间上界内，对任意位串判定其是否是平方根和至多为整数阈值的合法实例。",
+      "correspondence": "从给定整数坐标树的每条边计算整数平方距离，可在多项式位时间内形成算术实例。独立单和条目允许零项及空表，按去零和空表直接比较处理。带符号阈值中的负值可直接拒绝。",
+      "definitions": "有限正整数表按出现次数求非负实平方根之和。阈值用两个自然数块表示正部和负部，布尔串按标记位和块结束位解析。",
+      "hypotheses": "列表必须非空，每项必须是正整数，阈值可以是任意整数。每项按二进制传入，总位长包括分隔符。",
+      "reviewer": "site-review-TmOyaqUVxZN6q4jsMHY9XFO_piBJNlBBni8dZSb58SE",
+      "scope": "首条引文据作者版第二个 PDF 页面记载几何动机及一九七六年来源年份。独立算术版本由第二条引文定位，其历史首倡人仍待考。",
+      "source_statement": "作者版印刷第十页右栏末给出欧氏生成树的长度上限判断，第十一页左栏首段明确讨论把平方根组成的树长与整数阈值精确比较。独立算术判定见 Formal Conjectures 固定提交第 50–67 行。"
+    },
+    "dependencies": "实数主平方根和自然数二进制编码由 Mathlib 提供。两个带机定义逐字对应固定 DACD 原件，现有单带和多带多项式模拟说明其属于标准确定型位模型。",
+    "domains": "正整数的有限非空列表、带符号的整数阈值，以及由这些对象按规范编码形成的布尔串。根号和在实数中解释。",
+    "nonvacuity": "同一列表只含二时，对阈值一回答否，对阈值二回答是。存在性命题要求机器统一给出这两种答案及其余实例的答案。",
+    "preparer": "site-publication-a7244f9fe3b5023374b9c1084fe7e5f850030027",
+    "reviewer": "site-review-TmOyaqUVxZN6q4jsMHY9XFO_piBJNlBBni8dZSb58SE",
+    "source_sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c",
+    "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "M. R. Garey",
+      "R. L. Graham",
+      "D. S. Johnson"
+    ],
+    "locator": "Geometric motivation in the introduction, printed page 10 at the end of the right column and page 11 at the start of the left column. The stand-alone single-sum decision question is stated in the cited Formal Conjectures file, lines 50 to 67.",
+    "path": "README.md",
+    "prior_credit": "Garey, Graham and Johnson identified the exact comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors state the stand-alone natural-number version. The deterministic tape machine definitions come from the registered Lean4Human P versus NP target.",
+    "revision": "a7244f9fe3b5023374b9c1084fe7e5f850030027",
+    "sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c"
+  },
+  "source_digest": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c",
+  "sources": {
+    "README.md": {
+      "sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Real.Sqrt\nimport Mathlib.Computability.Encoding\nimport Mathlib.Computability.TuringMachine.Tape\nimport Mathlib.Data.Set.Basic\n\n/-\nThe definitions cookStep and cookHasPolynomialTimeDecider are copied verbatim\nfrom the registered Lean4Human P versus NP target, DACD, revision\n8f3302f093ea876f4b70b9218a816e3d0231733b.\nhttps://github.com/lean4human/L4H-20261212-163838-DACD-PolynomialTimeDecisionEqualsVerification/blob/8f3302f093ea876f4b70b9218a816e3d0231733b/lean/targets/proposition/Target.lean\n-/\n\n/-- One deterministic tape step. Accepting and rejecting configurations stay fixed. -/\ndef cookStep {symbolCount stateCount : ℕ} (accept reject : Fin stateCount)\n    (transition : Fin stateCount → Option (Fin symbolCount) →\n      Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n    (config : Fin stateCount × Turing.Tape (Option (Fin symbolCount))) :\n    Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n  if config.1 = accept ∨ config.1 = reject then\n    config\n  else\n    let (nextState, symbol, direction) := transition config.1 config.2.head\n    (nextState, Turing.Tape.move direction (Turing.Tape.write symbol config.2))\n\n/-- Cook's deterministic polynomial-time deciders with a single two-way tape. -/\ndef cookHasPolynomialTimeDecider {α : Type} (L : Set (List α)) : Prop :=\n  ∃ (symbolCount stateCount : ℕ) (encode : α → Fin symbolCount)\n    (start accept reject : Fin stateCount),\n    Function.Injective encode ∧ start ≠ accept ∧ start ≠ reject ∧ accept ≠ reject ∧\n      ∃ (transition : Fin stateCount → Option (Fin symbolCount) →\n          Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n        (k : ℕ),\n        ∀ input : List α,\n          let initial : Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n            (start, Turing.Tape.mk₁ (input.map fun symbol => some (encode symbol)))\n          let final :=\n            Nat.rec\n              (motive := fun _ => Fin stateCount × Turing.Tape (Option (Fin symbolCount)))\n              initial (fun _ config => cookStep accept reject transition config)\n              (input.length ^ k + k)\n          (final.1 = accept ∨ final.1 = reject) ∧ (final.1 = accept ↔ input ∈ L)\n\n/-- A self-delimiting block for a binary natural number. Each data bit follows a\ntrue bit, and a single false bit delimits the block. -/\ndef squareRootSumNatBlock (n : ℕ) : List Bool :=\n  ((Computability.encodeNat n).flatMap fun bit => [true, bit]) ++ [false]\n\n/-- The positive and negative parts of the integer threshold occupy the first\ntwo blocks. The remaining blocks are the positive integer radicands in order. -/\ndef squareRootSumSingleInput (radicands : List ℕ) (threshold : ℤ) : List Bool :=\n  squareRootSumNatBlock threshold.toNat ++\n    squareRootSumNatBlock ((-threshold).toNat) ++\n    radicands.flatMap squareRootSumNatBlock\n\n/-- Encodings whose sum of principal square roots is at most the threshold. -/\ndef squareRootSumSingleLanguage : Set (List Bool) :=\n  {word | ∃ (radicands : List ℕ) (threshold : ℤ),\n    radicands ≠ [] ∧ (∀ a ∈ radicands, 0 < a) ∧\n    word = squareRootSumSingleInput radicands threshold ∧\n    (radicands.map fun a => Real.sqrt (a : ℝ)).sum ≤ (threshold : ℝ)}\n\n/-- Polynomial-time decidability of the single-sum integer-threshold comparison. -/\ndef wishpool_target_prop : Prop :=\n  cookHasPolynomialTimeDecider squareRootSumSingleLanguage\n",
+    "state": "preparing",
+    "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48"
+  },
+  "target_id": "proposition"
+}
