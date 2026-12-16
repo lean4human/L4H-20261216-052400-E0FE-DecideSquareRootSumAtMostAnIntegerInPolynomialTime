@@ -12,20 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48",
-      "source": {
-        "revision": "a7244f9fe3b5023374b9c1084fe7e5f850030027",
-        "path": "README.md",
-        "sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c",
-        "authors": [
-          "M. R. Garey",
-          "R. L. Graham",
-          "D. S. Johnson"
-        ],
-        "locator": "Geometric motivation in the introduction, printed page 10 at the end of the right column and page 11 at the start of the left column. The stand-alone single-sum decision question is stated in the cited Formal Conjectures file, lines 50 to 67.",
-        "prior_credit": "Garey, Graham and Johnson identified the exact comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors state the stand-alone natural-number version. The deterministic tape machine definitions come from the registered Lean4Human P versus NP target."
-      },
       "reading": {
         "en": {
           "statement": "Given positive integers $a_1,\\ldots,a_k$ and an integer $L$, does a deterministic Turing machine decide whether\n$$\n\\sum_{i=1}^k \\sqrt{a_i} \\le L\n$$\nin time polynomial in the total binary input length? The same machine and a fixed polynomial must work for all inputs.",
@@ -37,7 +23,45 @@
           "title": "平方根和问题的整数阈值版本",
           "value": "该目标固定了欧氏长度问题中这项子任务的精确比较与输入规模。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "负阈值和零阈值在合法非空列表上都取否。单项四对阈值二取是，空表和非法位串由语言定义排除。",
+        "correspondence": {
+          "conclusion": "存在一台确定型图灵机，在同一个固定的总位长多项式时间上界内，对任意位串判定其是否是平方根和至多为整数阈值的合法实例。",
+          "correspondence": "从给定整数坐标树的每条边计算整数平方距离，可在多项式位时间内形成算术实例。独立单和条目允许零项及空表，按去零和空表直接比较处理。带符号阈值中的负值可直接拒绝。",
+          "definitions": "有限正整数表按出现次数求非负实平方根之和。阈值用两个自然数块表示正部和负部，布尔串按标记位和块结束位解析。",
+          "hypotheses": "列表必须非空，每项必须是正整数，阈值可以是任意整数。每项按二进制传入，总位长包括分隔符。",
+          "reviewer": "site-review-TmOyaqUVxZN6q4jsMHY9XFO_piBJNlBBni8dZSb58SE",
+          "scope": "首条引文据作者版第二个 PDF 页面记载几何动机及一九七六年来源年份。独立算术版本由第二条引文定位，其历史首倡人仍待考。",
+          "source_statement": "作者版印刷第十页右栏末给出欧氏生成树的长度上限判断，第十一页左栏首段明确讨论把平方根组成的树长与整数阈值精确比较。独立算术判定见 Formal Conjectures 固定提交第 50–67 行。"
+        },
+        "dependencies": "实数主平方根和自然数二进制编码由 Mathlib 提供。两个带机定义逐字对应固定 DACD 原件，现有单带和多带多项式模拟说明其属于标准确定型位模型。",
+        "domains": "正整数的有限非空列表、带符号的整数阈值，以及由这些对象按规范编码形成的布尔串。根号和在实数中解释。",
+        "evidence": {
+          "audit_sha256": "d50e3448548df60164163ecb8481251663e220b749f8e24952d139b24f2a17af",
+          "owner_pull_request": 1,
+          "proposal_sha256": "1f2e3b115fa73b58c3685169c327a75acb3188f717ac213b5322237a415a60c4"
+        },
+        "nonvacuity": "同一列表只含二时，对阈值一回答否，对阈值二回答是。存在性命题要求机器统一给出这两种答案及其余实例的答案。",
+        "preparer": "site-publication-a7244f9fe3b5023374b9c1084fe7e5f850030027",
+        "reviewer": "site-review-TmOyaqUVxZN6q4jsMHY9XFO_piBJNlBBni8dZSb58SE",
+        "source_sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c",
+        "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48"
+      },
+      "source": {
+        "authors": [
+          "M. R. Garey",
+          "R. L. Graham",
+          "D. S. Johnson"
+        ],
+        "locator": "Geometric motivation in the introduction, printed page 10 at the end of the right column and page 11 at the start of the left column. The stand-alone single-sum decision question is stated in the cited Formal Conjectures file, lines 50 to 67.",
+        "path": "README.md",
+        "prior_credit": "Garey, Graham and Johnson identified the exact comparison in Euclidean spanning-tree recognition. The Formal Conjectures Authors state the stand-alone natural-number version. The deterministic tape machine definitions come from the registered Lean4Human P versus NP target.",
+        "revision": "a7244f9fe3b5023374b9c1084fe7e5f850030027",
+        "sha256": "af2f214d879281d5571e1e6ac1bdf050ede9034666ed2d0755a0f2790977129c"
+      },
+      "state": "ready",
+      "target_digest": "94dc4d2aeaec98118b0bcfa69add95b12067d51c0434a6c8e2c0eb1516b42f48"
     }
   }
 }
